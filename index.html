@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💕 Pegou Rec ou Pegou o Crush? 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff6b9d 0%, #c44569 50%, #ff6b9d 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Corações flutuantes */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            animation: float 15s infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            color: #c44569;
+            font-size: 2.3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            color: #ff6b9d;
+            font-size: 1rem;
+            margin-bottom: 25px;
+        }
+
+        /* Blocos de Formulário */
+        .bloco-pessoa {
+            background: rgba(255, 107, 157, 0.04);
+            padding: 20px;
+            border-radius: 20px;
+            border: 2px dashed #ffb8d0;
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            color: #c44569;
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 3px solid #ffb8d0;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s ease;
+            background: #fff5f8;
+            font-family: inherit;
+        }
+
+        .input-group select {
+            color: #c44569;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            border-color: #c44569;
+            box-shadow: 0 0 15px rgba(196, 69, 105, 0.25);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-row .input-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .heart-divider {
+            font-size: 2rem;
+            color: #ff6b9d;
+            margin: 15px 0;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .btn-calcular {
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 10px 30px rgba(196, 69, 105, 0.4);
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .btn-calcular:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(196, 69, 105, 0.5);
+        }
+
+        /* Transição de Tela */
+        .page {
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Resultado Lateralizado por Curso */
+        .nomes-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .pessoa-card {
+            flex: 1;
+            padding: 15px;
+            border-radius: 18px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            word-break: break-word;
+        }
+
+        .pessoa-card small {
+            display: block;
+            font-size: 0.8rem;
+            margin-top: 4px;
+            font-weight: normal;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Cores Temáticas dos Cursos */
+        .curso-qualidade { background-color: #fbc531; color: #2f3640; } /* Amarelo */
+        .curso-desenvolvimento { background-color: #9c27b0; color: #ffffff; } /* Roxo */
+        .curso-edificacoes { background-color: #d63031; color: #ffffff; } /* Vermelho */
+        .curso-mecanica { background-color: #e91e63; color: #ffffff; } /* Rosa */
+        .curso-enfermagem { background-color: #4cd137; color: #ffffff; } /* Verde */
+        .curso-geodesia { background-color: #192a56; color: #ffffff; } /* Azul Escuro */
+
+        .resultado {
+            margin-top: 10px;
+            padding: 20px;
+            border-radius: 20px;
+        }
+
+        .porcentagem {
+            font-size: 4rem;
+            font-weight: bold;
+            margin: 15px 0;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .barra-container {
+            background: #e0e0e0;
+            border-radius: 50px;
+            height: 25px;
+            overflow: hidden;
+            margin: 15px 0;
+            box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .barra-progresso {
+            height: 100%;
+            border-radius: 50px;
+            transition: width 1.5s ease;
+            background: linear-gradient(90deg, #ff6b9d, #c44569);
+        }
+
+        .frase {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 15px 15px 5px 5px;
+            line-height: 1.4;
+        }
+
+        /* Nova caixa para a piada dos cursos */
+        .frase-cursos {
+            font-size: 1rem;
+            font-style: italic;
+            margin-top: 5px;
+            padding: 15px;
+            border-radius: 5px 5px 15px 15px;
+            background: rgba(0,0,0,0.05);
+            color: #333;
+            line-height: 1.4;
+            border-top: 1px dashed rgba(0,0,0,0.1);
+        }
+
+        /* Níveis de Compatibilidade */
+        .nivel-perfeito { background: linear-gradient(135deg, #ff6b9d11, #c4456911); }
+        .nivel-perfeito .porcentagem { color: #c44569; }
+        .nivel-perfeito .frase { background: #fff0f5; color: #c44569; }
+
+        .nivel-alto { background: linear-gradient(135deg, #ff9a7611, #ff6b9d11); }
+        .nivel-alto .porcentagem { color: #ff6b9d; }
+        .nivel-alto .frase { background: #fff5f0; color: #e85a71; }
+
+        .nivel-medio { background: linear-gradient(135deg, #ffd93d11, #ffb84711); }
+        .nivel-medio .porcentagem { color: #f0a500; }
+        .nivel-medio .frase { background: #fffbf0; color: #b8860b; }
+
+        .nivel-baixo { background: linear-gradient(135deg, #a8a8a811, #88888811); }
+        .nivel-baixo .porcentagem { color: #888; }
+        .nivel-baixo .frase { background: #f5f5f5; color: #666; }
+
+        .nivel-critico { background: linear-gradient(135deg, #74b9ff11, #0984e311); }
+        .nivel-critico .porcentagem { color: #0984e3; }
+        .nivel-critico .frase { background: #f0f8ff; color: #2980b9; }
+
+        .emojis-resultado {
+            font-size: 2rem;
+            margin: 10px 0;
+        }
+
+        .btn-recalcular {
+            background: transparent;
+            color: #c44569;
+            border: 2px solid #c44569;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .btn-recalcular:hover {
+            background: #c44569;
+            color: white;
+        }
+
+        /* Responsividade */
+        @media (max-width: 520px) {
+            .container { padding: 20px; }
+            h1 { font-size: 1.8rem; }
+            .input-row { flex-direction: column; gap: 15px; }
+            .nomes-container { flex-direction: column; gap: 10px; }
+            .pessoa-card { width: 100%; }
+            .porcentagem { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-hearts" id="hearts"></div>
+
+    <div class="container">
+        
+        <!-- TELA 1: FORMULÁRIO -->
+        <div id="tela-formulario" class="page">
+            <h1>💕 Pegou Rec ou Pegou o Crush? 💕</h1>
+            <p class="subtitle">Descubra se esse Projeto Integrador vai passar pela banca... ops, Projeto do Amor!</p>
+
+            <!-- Bloco Pessoa 1 -->
+            <div class="bloco-pessoa">
+                <div class="input-group">
+                    <label for="nome1">💖 Seu Nome</label>
+                    <input type="text" id="nome1" placeholder="Digite seu nome...">
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="curso1">📚 Curso</label>
+                        <select id="curso1">
+                            <option value="" disabled selected>Selecione...</option>
+                            <option value="edificacoes">Edificações</option>
+                            <option value="qualidade">Qualidade</option>
+                            <option value="desenvolvimento">Dev. de Sistemas</option>
+                            <option value="geodesia">Geodésia</option>
+                            <option value="enfermagem">Enfermagem</option>
+                            <option value="mecanica">Mecânica</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="periodo1">⏰ Período</label>
+                        <select id="periodo1">
+                            <option value="" disabled selected>Selecione...</option>
+                            <option value="Diurno">Diurno</option>
+                            <option value="Noturno">Noturno</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="ano1">📅 Ano Letivo</label>
+                        <select id="ano1">
+                            <option value="" disabled selected>Selecione...</option>
+                            <option value="1º Ano">1º Ano</option>
+                            <option value="2º Ano">2º Ano</option>
+                            <option value="3º Ano">3º Ano</option>
+                            <option value="4º Ano">4º Ano</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="heart-divider">💘</div>
+
+            <!-- Bloco Pessoa 2 -->
+            <div class="bloco-pessoa">
+                <div class="input-group">
+                    <label for="nome2">💖 Nome do Crush</label>
+                    <input type="text" id="nome2" placeholder="Digite o nome dele(a)...">
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="curso2">📚 Curso</label>
+                        <select id="curso2">
+                            <option value="" disabled selected>Selecione...</option>
+                            <option value="edificacoes">Edificações</option>
+                            <option value="qualidade">Qualidade</option>
+                            <option value="desenvolvimento">Dev. de Sistemas</option>
+                            <option value="geodesia">Geodésia</option>
+                            <option value="enfermagem">Enfermagem</option>
+                            <option value="mecanica">Mecânica</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="periodo2">⏰ Período</label>
+                        <select id="periodo2">
+                            <option value="" disabled selected>Selecione...</option>
+                            <option value="Diurno">Diurno</option>
+                            <option value="Noturno">Noturno</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="ano2">📅 Ano Letivo</label>
+                        <select id="ano2">
+                            <option value="" disabled selected>Selecione...</option>
+                            <option value="1º Ano">1º Ano</option>
+                            <option value="2º Ano">2º Ano</option>
+                            <option value="3º Ano">3º Ano</option>
+                            <option value="4º Ano">4º Ano</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-calcular" onclick="calcularAmor()">
+                💝 Calcular Destino 💝
+            </button>
+        </div>
+
+        <!-- TELA 2: RESULTADO -->
+        <div id="tela-resultado" class="page" style="display: none;">
+            <h1>💕 Pegou Rec ou Pegou o Crush? 💕</h1>
+            <p class="subtitle">O veredito final da banca avaliadora!</p>
+
+            <div class="resultado" id="resultado">
+                <!-- Lado a Lado Colorido por Curso -->
+                <div class="nomes-container">
+                    <div id="card-p1" class="pessoa-card"></div>
+                    <div class="heart-separator">💘</div>
+                    <div id="card-p2" class="pessoa-card"></div>
+                </div>
+
+                <div class="emojis-resultado" id="emojis"></div>
+                <p class="porcentagem" id="porcentagem">0%</p>
+                <div class="barra-container">
+                    <div class="barra-progresso" id="barra"></div>
+                </div>
+                
+                <!-- Frases de resultado -->
+                <p class="frase" id="frase"></p>
+                <p class="frase-cursos" id="frase-cursos"></p>
+
+                <button class="btn-recalcular" onclick="recalcular()">🔄 Tentar Novamente</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function criarCoracoes() {
+            const container = document.getElementById('hearts');
+            const coracoes = ['❤️', '💕', '💖', '💗', '💝', '💘', '💓', '💞'];
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'heart';
+                heart.textContent = coracoes[Math.floor(Math.random() * coracoes.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 15 + 's';
+                heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                container.appendChild(heart);
+            }
+        }
+        criarCoracoes();
+
+        // Frases baseadas na nota geral
+        const frasesPorcentagem = {
+            perfeito: [
+                "💫 Um amor escrito nas estrelas! Passaram de ano com louvor!",
+                "🌹 Amor verdadeiro e eterno! Aprovados sem direito a reclamação!",
+                "✨ Conexão perfeita! Vocês gabaritaram a prova da compatibilidade!"
+            ],
+            alto: [
+                "💖 Nota 10 em sintonia! O namoro tá quase garantido!",
+                "🌸 Passaram com média alta, esse amor tem muito futuro!",
+                "🦋 Vocês estão na lista dos casais mais bem avaliados do conselho!"
+            ],
+            medio: [
+                "🌻 Ficou na média! Todo amor merece uma chance na recuperação!",
+                "☀️ Com um empurrãozinho e um pouco de estudo mútuo, dá namoro!",
+                "🧩 Vocês passam raspando, mas o que importa é que passam juntos!"
+            ],
+            baixo: [
+                "🍂 Xi... Nota baixa. Vai precisar de muita aula de reforço!",
+                "🤔 O conselho de classe está extremamente preocupado com esse casal!",
+                "🎲 Tá parecendo aquela matéria que você chuta tudo e espera o milagre!"
+            ],
+            critico: [
+                "❄️ Reprovados direto! Sem direito a exame final amoroso...",
+                "🏃 É Rec com força! Foge que a DP nesse coração vai custar caro!",
+                "💔 Ih... O cupido pegou essa nota zero e pediu transferência de escola!"
+            ]
+        };
+
+        // Piadas separadas por Bom (>= 50%) e Ruim (< 50%)
+        const piadasDosCursos = {
+            "desenvolvimento_edificacoes": {
+                bom: "🏢💻 Enquanto um levanta a parede, o outro sobe o servidor. Juntos construindo um romance sem bugs na fundação!",
+                ruim: "🏢💻 Deu tela azul na obra! A parede caiu em cima do servidor e o romance foi pra lixeira."
+            },
+            "desenvolvimento_enfermagem": {
+                bom: "💉💻 Um tenta não bugar o código, o outro tenta não deixar o coração parar. O match perfeito!",
+                ruim: "💉💻 O coração parou e o sistema travou! Não tem injeção de ânimo ou Ctrl+Alt+Del que reviva esse casal."
+            },
+            "desenvolvimento_geodesia": {
+                bom: "🗺️💻 Vocês são o GPS do amor! Um programa o algoritmo e o outro acha as coordenadas exatas da paixão.",
+                ruim: "🗺️💻 Perderam o sinal! Um tá rodando em loop infinito e o outro tá com as coordenadas erradas."
+            },
+            "desenvolvimento_mecanica": {
+                bom: "⚙️💻 Uma máquina perfeita: um aperta os parafusos e o outro programa o coração. Só falta compilar!",
+                ruim: "⚙️💻 O motor fundiu e o código deu erro de sintaxe. Não adianta passar graxa nem reiniciar."
+            },
+            "desenvolvimento_qualidade": {
+                bom: "✔️💻 Esse casal passou na auditoria do amor! Código limpo e certificado ISO 9001 de paixão.",
+                ruim: "✔️💻 Reprovados no teste de qualidade! Esse código tá cheio de gambiarra e foi rejeitado na inspeção."
+            },
+            "desenvolvimento_desenvolvimento": {
+                bom: "💻💻 Casal de TI! O amor de vocês compila de primeira. Só cuidado pra não travar na hora de dar 'Oi'.",
+                ruim: "💻💻 Conflito de IP! Vocês tentaram conectar na mesma porta e derrubaram a rede inteira. Erro 404 - Amor Not Found."
+            },
+            "edificacoes_enfermagem": {
+                bom: "💉🏢 Um constrói um alicerce forte e o outro cuida do coração ferido! Tem estrutura pra não ir pra UTI.",
+                ruim: "💉🏢 A parede desabou no meio do plantão! Um romance que já nasceu na UTI e sem cimento pra consertar."
+            },
+            "edificacoes_geodesia": {
+                bom: "🗺️🏢 Antes de construir o futuro, vocês mapearam o terreno do coração! Fundação profunda e coordenadas exatas.",
+                ruim: "🗺️🏢 Erraram o lote! Construíram o relacionamento no terreno do vizinho com as coordenadas todas tortas."
+            },
+            "edificacoes_mecanica": {
+                bom: "⚙️🏢 Mistura de concreto com graxa! A engrenagem gira e a parede aguenta qualquer tranco da relação.",
+                ruim: "⚙️🏢 A marreta quebrou a engrenagem! Romance enferrujado e com infiltração, não tem engenharia que salve."
+            },
+            "edificacoes_qualidade": {
+                bom: "✔️🏢 A obra desse amor passou na vistoria do Inmetro! Tijolo por tijolo com padrão máximo de aprovação.",
+                ruim: "✔️🏢 Obra embargada! O fiscal encontrou rachaduras no coração e reprovou a planta do relacionamento."
+            },
+            "edificacoes_edificacoes": {
+                bom: "🏢🏢 Massa, cimento e muito beijo! Vocês vão acabar construindo um puxadinho no coração um do outro.",
+                ruim: "🏢🏢 Muito cimento e pouca liga! Um subiu a parede torta e o outro esqueceu o telhado. Risco de desabamento."
+            },
+            "enfermagem_geodesia": {
+                bom: "🗺️💉 Mapeando a anatomia do amor! Um tira a pressão e o outro acha o Norte dessa paixão louca.",
+                ruim: "🗺️💉 Pressão caiu e o GPS pifou! Nem com massagem cardíaca vocês encontram o rumo desse namoro."
+            },
+            "enfermagem_mecanica": {
+                bom: "⚙️💉 A oficina do carro e do corpo! Onde não resolve na graxa, entra no soro. Casal que conserta de tudo!",
+                ruim: "⚙️💉 Erraram o fluido! Botaram óleo no soro e sangue no radiador. Acidente fatal pro coração e pro motor."
+            },
+            "enfermagem_qualidade": {
+                bom: "✔️💉 Amor com certificado de excelência hospitalar! Batimento cardíaco auditado pelo selo de qualidade.",
+                ruim: "✔️💉 Risco biológico detectado! O controle de qualidade reprovou totalmente as normas de higiene desse romance."
+            },
+            "enfermagem_enfermagem": {
+                bom: "💉💉 Dupla de plantão no amor! Se um coração parar, o outro reanima. Haja adrenalina pra esse casal!",
+                ruim: "💉💉 Carga horária dupla e paciência zero! Um vai dar alta pro outro antes mesmo de entrarem na triagem."
+            },
+            "geodesia_mecanica": {
+                bom: "⚙️🗺️ A engrenagem perfeita guiada por GPS! Vocês nunca vão se perder na estrada do romance.",
+                ruim: "⚙️🗺️ O carro quebrou no meio do nada e o mapa tava de cabeça pra baixo! Caminho sem volta pra desilusão."
+            },
+            "geodesia_qualidade": {
+                bom: "✔️🗺️ Coordenadas precisas e vistoria aprovada! Esse relacionamento tá super bem localizado no mapa.",
+                ruim: "✔️🗺️ Coordenadas rejeitadas na auditoria! Vocês estão em latitudes totalmente incompatíveis para o amor."
+            },
+            "geodesia_geodesia": {
+                bom: "🗺️🗺️ Compartilhando as mesmas coordenadas! Só tentem não perder a bússola quando se beijarem.",
+                ruim: "🗺️🗺️ Dois mapas e nenhum destino! Vocês vão andar em círculos até a bateria do teodolito acabar."
+            },
+            "mecanica_qualidade": {
+                bom: "✔️⚙️ Amor lubrificado e testado nos mínimos detalhes! Máquina aprovada em todas as métricas de excelência.",
+                ruim: "✔️⚙️ Peça com defeito de fábrica! O fiscal mandou recolher esse romance pra recall imediato."
+            },
+            "mecanica_mecanica": {
+                bom: "⚙️⚙️ Casal pura graxa e motor V8! Essa relação acelera forte e nunca falta peça de reposição.",
+                ruim: "⚙️⚙️ Motor fundiu no primeiro encontro! Duas peças que não encaixam, vai dar perda total nesse romance."
+            },
+            "qualidade_qualidade": {
+                bom: "✔️✔️ Perfeição em dobro! Esse casal gabaritou todos os processos de vistoria. A chance de dar defeito é zero!",
+                ruim: "✔️✔️ Muita burocracia pra pouco beijo! Passaram tanto tempo auditando o coração que esqueceram de amar."
+            }
+        };
+
+        const nomesCursosFormatados = {
+            edificacoes: "Edificações",
+            qualidade: "Qualidade",
+            desenvolvimento: "Dev. de Sistemas",
+            geodesia: "Geodésia",
+            enfermagem: "Enfermagem",
+            mecanica: "Mecânica"
+        };
+
+        function calcularAmor() {
+            const nome1 = document.getElementById('nome1').value.trim();
+            const curso1 = document.getElementById('curso1').value;
+            const periodo1 = document.getElementById('periodo1').value;
+            const ano1 = document.getElementById('ano1').value;
+
+            const nome2 = document.getElementById('nome2').value.trim();
+            const curso2 = document.getElementById('curso2').value;
+            const periodo2 = document.getElementById('periodo2').value;
+            const ano2 = document.getElementById('ano2').value;
+
+            if (!nome1 || !curso1 || !periodo1 || !ano1 || !nome2 || !curso2 || !periodo2 || !ano2) {
+                alert('💕 Por favor, preencha todos os campos para a banca avaliar!');
+                return;
+            }
+
+            // Lógica simples do amor
+            const combinado = (nome1 + curso1 + periodo1 + ano1 + nome2 + curso2 + periodo2 + ano2).toLowerCase();
+            let hash = 0;
+            for (let i = 0; i < combinado.length; i++) {
+                hash = ((hash << 5) - hash) + combinado.charCodeAt(i);
+                hash = hash & hash;
+            }
+            const porcentagem = Math.abs(hash % 101);
+
+            document.getElementById('tela-formulario').style.display = 'none';
+            document.getElementById('tela-resultado').style.display = 'block';
+
+            mostrarResultado(nome1, curso1, periodo1, ano1, nome2, curso2, periodo2, ano2, porcentagem);
+        }
+
+        function mostrarResultado(nome1, curso1, periodo1, ano1, nome2, curso2, periodo2, ano2, porcentagem) {
+            const resultado = document.getElementById('resultado');
+            const barra = document.getElementById('barra');
+            const porcentagemEl = document.getElementById('porcentagem');
+            const fraseEl = document.getElementById('frase');
+            const fraseCursosEl = document.getElementById('frase-cursos');
+            const emojisEl = document.getElementById('emojis');
+            const cardP1 = document.getElementById('card-p1');
+            const cardP2 = document.getElementById('card-p2');
+
+            resultado.className = 'resultado';
+            cardP1.className = 'pessoa-card';
+            cardP2.className = 'pessoa-card';
+
+            cardP1.classList.add(`curso-${curso1}`);
+            cardP2.classList.add(`curso-${curso2}`);
+
+            cardP1.innerHTML = `${nome1} <small>${nomesCursosFormatados[curso1]}<br>${ano1} - ${periodo1}</small>`;
+            cardP2.innerHTML = `${nome2} <small>${nomesCursosFormatados[curso2]}<br>${ano2} - ${periodo2}</small>`;
+
+            let nivel, emojis, listaFrases;
+            if (porcentagem >= 90) {
+                nivel = 'nivel-perfeito';
+                emojis = '💕🕺💃💕';
+                listaFrases = frasesPorcentagem.perfeito;
+            } else if (porcentagem >= 70) {
+                nivel = 'nivel-alto';
+                emojis = '💖✨👌';
+                listaFrases = frasesPorcentagem.alto;
+            } else if (porcentagem >= 50) {
+                nivel = 'nivel-medio';
+                emojis = '💛📚👀';
+                listaFrases = frasesPorcentagem.medio;
+            } else if (porcentagem >= 30) {
+                nivel = 'nivel-baixo';
+                emojis = '💔😰⏳';
+                listaFrases = frasesPorcentagem.baixo;
+            } else {
+                nivel = 'nivel-critico';
+                emojis = '❌🏃💨';
+                listaFrases = frasesPorcentagem.critico;
+            }
+
+            resultado.classList.add(nivel);
+            emojisEl.textContent = emojis;
+
+            // Animação da barra
+            barra.style.width = '0%';
+            let atual = 0;
+            const intervalo = setInterval(() => {
+                if (atual >= porcentagem) {
+                    clearInterval(intervalo);
+                } else {
+                    atual++;
+                    porcentagemEl.textContent = atual + '%';
+                    barra.style.width = atual + '%';
+                }
+            }, 15);
+
+            // Adiciona a frase baseada na nota
+            fraseEl.textContent = listaFrases[Math.floor(Math.random() * listaFrases.length)];
+
+            // Gera a chave e escolhe a piada BOA ou RUIM dependendo da nota
+            const chaveCursos = [curso1, curso2].sort().join('_');
+            const tipoPiada = porcentagem >= 50 ? 'bom' : 'ruim';
+            
+            if (piadasDosCursos[chaveCursos]) {
+                fraseCursosEl.textContent = piadasDosCursos[chaveCursos][tipoPiada];
+            } else {
+                fraseCursosEl.textContent = "✨ A mistura de vocês é tão única que até a banca avaliadora ficou sem palavras!";
+            }
+        }
+
+        function recalcular() {
+            document.getElementById('nome1').value = '';
+            document.getElementById('nome2').value = '';
+            
+            document.getElementById('curso1').selectedIndex = 0;
+            document.getElementById('curso2').selectedIndex = 0;
+            document.getElementById('periodo1').selectedIndex = 0;
+            document.getElementById('periodo2').selectedIndex = 0;
+            document.getElementById('ano1').selectedIndex = 0;
+            document.getElementById('ano2').selectedIndex = 0;
+
+            document.getElementById('tela-resultado').style.display = 'none';
+            document.getElementById('tela-formulario').style.display = 'block';
+        }
+
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && document.getElementById('tela-formulario').style.display !== 'none') {
+                calcularAmor();
+            }
+        });
+    </script>
+</body>
+</html>
